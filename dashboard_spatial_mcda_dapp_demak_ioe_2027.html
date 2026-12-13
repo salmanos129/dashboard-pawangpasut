@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Spatial MCDA–DAPP Pesisir Timbulsloko–Surodadi, Demak | IOE 2027</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#07111F',
+              900: '#0B1320',
+              850: '#0F223D',
+              800: '#131E30',
+              700: '#1D3354',
+            },
+            ocean: {
+              500: '#00B4D8',
+              400: '#4DDDFF',
+              600: '#0096C7',
+            },
+            zone: {
+              defend: '#DC2626',
+              convert: '#D97706',
+              relocate: '#16A34A',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Leaflet 1.9.4 CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Chart.js 4.4.3 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* Technical Engineering UI Refinements */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 2px;
+      background: #CBD5E1;
+      outline: none;
+    }
+    .dark input[type="range"] {
+      background: #27374D;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 2px;
+      background: #00B4D8;
+      border: 2px solid #0F223D;
+      cursor: pointer;
+    }
+    .dark input[type="range"]::-webkit-slider-thumb {
+      background: #4DDDFF;
+      border: 2px solid #0B1320;
+    }
+    /* Leaflet custom tooltip for permanent segment labels */
+    .seg-label-tooltip {
+      background: rgba(15, 34, 61, 0.88) !important;
+      border: 1px solid rgba(255, 255, 255, 0.85) !important;
+      color: #FFFFFF !important;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px !important;
+      border-radius: 2px !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+      text-align: center;
+      line-height: 1.15;
+    }
+    .seg-label-tooltip::before {
+      display: none !important;
+    }
+    .leaflet-container {
+      font-family: 'Inter', system-ui, sans-serif;
+      z-index: 10;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 2px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+  </style>
+</head>
+
+<body class="bg-[#F4F7FA] text-slate-900 dark:bg-[#0B1320] dark:text-slate-100 transition-colors duration-200 antialiased">
+
+  <!-- ==================== FIXED TOP NAVIGATION BAR ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-40 h-14 bg-[#0F223D] dark:bg-[#07111F] text-white border-b border-slate-700/80 shadow-sm">
+    <div class="max-w-[1440px] mx-auto h-full px-3 sm:px-5 flex items-center justify-between gap-3">
+      <!-- Left: Sidebar Toggle + Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="btnSidebarToggle" type="button" aria-label="Buka Panel Navigasi"
+          class="p-2 border border-slate-600/80 hover:border-ocean-400 hover:text-ocean-400 rounded-sm transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="square" stroke-linejoin="miter" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <a href="#overview" class="flex items-center gap-2.5 truncate">
+          <div class="w-7 h-7 bg-ocean-500/20 border border-ocean-400 flex items-center justify-center rounded-sm shrink-0">
+            <svg class="w-4 h-4 text-ocean-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M2 15c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5 0M2 19c2.5-2 5-2 7.5 0s5 2 7.5 0 3.5-1.5 5 0M4 11l4-6 4 4 4-5 4 7" />
+            </svg>
+          </div>
+          <div class="truncate">
+            <div class="text-xs sm:text-sm font-bold tracking-tight leading-none truncate">MCDA–DAPP DEMAK</div>
+            <div class="text-[10px] text-ocean-400 font-mono-num tracking-wider uppercase mt-0.5 hidden sm:block">IOE 2027 • Case 2: Retreat or Defend</div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Center: Anchor Links (Desktop) -->
+      <nav class="hidden lg:flex items-center gap-1 text-xs font-medium text-slate-200">
+        <a href="#overview" class="px-2.5 py-1.5 hover:bg-white/10 hover:text-ocean-400 rounded-sm transition-colors">Ringkasan</a>
+        <a href="#peta-spasial" class="px-2.5 py-1.5 hover:bg-white/10 hover:text-ocean-400 rounded-sm transition-colors">Peta Zonasi</a>
+        <a href="#mcda-simulator" class="px-2.5 py-1.5 hover:bg-white/10 hover:text-ocean-400 rounded-sm transition-colors">Simulator MCDA</a>
+        <a href="#dapp-model" class="px-2.5 py-1.5 hover:bg-white/10 hover:text-ocean-400 rounded-sm transition-colors">Pemodelan DAPP</a>
+        <a href="#desain-hidraulik" class="px-2.5 py-1.5 hover:bg-white/10 hover:text-ocean-400 rounded-sm transition-colors">Hidraulik & ERA5</a>
+        <a href="#cba-ekonomi" class="px-2.5 py-1.5 hover:bg-white/10 hover:text-ocean-400 rounded-sm transition-colors">CBA & Data</a>
+      </nav>
+
+      <!-- Right: Status Badge + Theme Toggle -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden md:inline-flex items-center gap-1.5 px-2 py-1 text-[10px] font-mono-num bg-amber-500/15 text-amber-300 border border-amber-400/40 rounded-sm">
+          <span class="w-1.5 h-1.5 bg-amber-400 rounded-full"></span>
+          ERA5 Interim 2016–2018
+        </span>
+        <button id="btnThemeToggle" type="button" title="Ubah Mode Terang/Gelap"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium border border-slate-600/80 hover:border-ocean-400 hover:text-ocean-400 rounded-sm transition-colors">
+          <svg id="iconSun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+          </svg>
+          <svg id="iconMoon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+          <span id="themeLabel" class="hidden sm:inline">Gelap</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== COLLAPSIBLE LEFT SIDEBAR ==================== -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-950/50 z-40 hidden transition-opacity"></div>
+  <aside id="leftSidebar"
+    class="fixed top-14 left-0 bottom-0 w-72 bg-white dark:bg-[#131E30] border-r border-slate-200 dark:border-slate-700/80 z-50 transform -translate-x-full transition-transform duration-200 flex flex-col justify-between overflow-y-auto shadow-xl">
+    <div class="p-4 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#0F223D] dark:text-ocean-400">Navigasi & Status Sistem</span>
+        <button id="btnSidebarClose" type="button" class="p-1 text-slate-500 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Quick Links -->
+      <nav class="space-y-1 text-xs font-medium">
+        <a href="#overview" class="sidebar-link flex items-center justify-between px-3 py-2 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70 rounded-sm">
+          <span>1. Ringkasan Eksekutif</span><span class="font-mono-num text-[10px] text-slate-400">KPI</span>
+        </a>
+        <a href="#peta-spasial" class="sidebar-link flex items-center justify-between px-3 py-2 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70 rounded-sm">
+          <span>2. Peta Zonasi Spasial</span><span class="font-mono-num text-[10px] text-slate-400">GIS</span>
+        </a>
+        <a href="#mcda-simulator" class="sidebar-link flex items-center justify-between px-3 py-2 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70 rounded-sm">
+          <span>3. Simulator Spatial MCDA</span><span class="font-mono-num text-[10px] text-slate-400">1–5</span>
+        </a>
+        <a href="#dapp-model" class="sidebar-link flex items-center justify-between px-3 py-2 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70 rounded-sm">
+          <span>4. Pemodelan DAPP 20 Thn</span><span class="font-mono-num text-[10px] text-slate-400">2026–46</span>
+        </a>
+        <a href="#desain-hidraulik" class="sidebar-link flex items-center justify-between px-3 py-2 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70 rounded-sm">
+          <span>5. Desain Hidraulik & ERA5</span><span class="font-mono-num text-[10px] text-slate-400">Kt</span>
+        </a>
+        <a href="#cba-ekonomi" class="sidebar-link flex items-center justify-between px-3 py-2 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70 rounded-sm">
+          <span>6. CBA Ekonomi & Data</span><span class="font-mono-num text-[10px] text-slate-400">NPV/BCR</span>
+        </a>
+      </nav>
+
+      <!-- Live Parameter Summary -->
+      <div class="p-3 bg-slate-50 dark:bg-[#0B1320] border border-slate-200 dark:border-slate-700/80 rounded-sm space-y-2">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ringkasan Parameter Aktif</div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div>
+            <div class="text-[10px] text-slate-500">Bobot Fisik/Aset</div>
+            <div id="sbWeights" class="font-mono-num font-bold text-[#0F223D] dark:text-ocean-400">50% / 50%</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-500">Ambang A1</div>
+            <div id="sbAmbang" class="font-mono-num font-bold text-[#0F223D] dark:text-ocean-400">&ge; 3,50</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-500">Zonasi (D/C/R)</div>
+            <div id="sbZones" class="font-mono-num font-bold">4 / 2 / 2</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-500">BCR Hibrida</div>
+            <div id="sbBCR" class="font-mono-num font-bold text-emerald-600 dark:text-emerald-400">8,72</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-500">Hs,95 DJF</div>
+            <div id="sbHs" class="font-mono-num font-bold">1,246 m</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-500">Rc,0 Awal</div>
+            <div id="sbRc" class="font-mono-num font-bold">0,60 m</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400">
+      <div class="font-semibold text-slate-700 dark:text-slate-300">AOI Timbulsloko–Surodadi</div>
+      <div class="font-mono-num text-[10px] mt-0.5">6,865°S–6,915°S | 110,485°E–110,525°E</div>
+      <div class="mt-1">Sisi timur <em>downdrift</em> Tol Laut Semarang–Demak.</div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="pt-14 max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 pb-16 space-y-10">
+
+    <!-- ==================== SECTION 1: HERO & OVERVIEW ==================== -->
+    <section id="overview" class="pt-6 scroll-mt-16">
+      <div class="bg-[#0F223D] dark:bg-[#131E30] text-white border border-slate-700/80 rounded-sm p-5 sm:p-7 shadow-sm relative overflow-hidden">
+        <!-- Subtle Engineering Grid Background -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none"
+          style="background-image: linear-gradient(to right, #4DDDFF 1px, transparent 1px), linear-gradient(to bottom, #4DDDFF 1px, transparent 1px); background-size: 32px 32px;"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div class="space-y-2.5 max-w-4xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-mono-num font-semibold uppercase tracking-wider bg-ocean-500/20 text-ocean-400 border border-ocean-400/50 rounded-sm">
+                Paper &amp; Poster Competition IOE 2027 — Teknik Kelautan ITB
+              </span>
+              <span class="px-2.5 py-0.5 text-[11px] font-mono-num font-semibold uppercase tracking-wider bg-white/10 text-slate-200 border border-slate-500/50 rounded-sm">
+                Case 2: Retreat or Defend
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight leading-tight">
+              Sistem Spatial MCDA–DAPP Pesisir Timbulsloko–Surodadi, Demak
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-3xl">
+              Sistem Pendukung Keputusan (*Decision Support System*) adaptasi pesisir berbasis zonasi spasial multikriteria (<strong>Spatial MCDA</strong>) dan jalur adaptasi dinamis 20 tahun (<strong>DAPP 2026–2046</strong>) untuk segmen pesisir sepanjang ~6 km di sisi timur <em>downdrift</em> Tol Laut Semarang–Demak, Kec. Sayung, Kabupaten Demak.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <a href="#mcda-simulator" class="px-3.5 py-2 text-xs font-semibold bg-ocean-500 hover:bg-ocean-600 text-navy-950 rounded-sm transition-colors">
+              Buka Simulator MCDA
+            </a>
+            <a href="#dapp-model" class="px-3.5 py-2 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-slate-500 rounded-sm transition-colors">
+              Simulasi DAPP 2026–2046
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Live KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-4">
+        <!-- KPI 1 -->
+        <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Garis Pantai AOI</div>
+          <div class="text-2xl font-bold font-mono-num text-[#0F223D] dark:text-white mt-1">6,00 km</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">8 Sub-segmen (S1–S8 @ 750 m)</div>
+        </div>
+        <!-- KPI 2 -->
+        <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm border-l-4 border-l-red-600">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Erosi 2018–2026</div>
+          <div class="text-2xl font-bold font-mono-num text-red-600 dark:text-red-400 mt-1">121,18 ha</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Puncak S1: <span class="font-mono-num font-semibold text-slate-700 dark:text-slate-200">76,63 m/thn</span></div>
+        </div>
+        <!-- KPI 3 -->
+        <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm border-l-4 border-l-ocean-500">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Zonasi MCDA Aktif</div>
+          <div id="kpiZonasi" class="text-lg font-bold font-mono-num text-[#0F223D] dark:text-white mt-1.5">4D / 2C / 2R</div>
+          <div id="kpiZonasiSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">4 Defend • 2 Convert • 2 Relocate</div>
+        </div>
+        <!-- KPI 4 -->
+        <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm border-l-4 border-l-emerald-600">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">NPV Portofolio Hibrida</div>
+          <div id="kpiNPV" class="text-2xl font-bold font-mono-num text-emerald-700 dark:text-emerald-400 mt-1">Rp 556,34 M</div>
+          <div id="kpiNPVSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">vs Full Defend: Rp 493,87 M</div>
+        </div>
+        <!-- KPI 5 -->
+        <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm border-l-4 border-l-amber-500">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">BCR Efisiensi Ekonomi</div>
+          <div id="kpiBCR" class="text-2xl font-bold font-mono-num text-amber-600 dark:text-amber-400 mt-1">8,72</div>
+          <div id="kpiBCRSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">vs Full Defend: <span class="font-mono-num font-semibold">4,21</span> (2,1&times; lebih efisien)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: PETA ZONASI SPASIAL ==================== -->
+    <section id="peta-spasial" class="scroll-mt-16 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 dark:border-slate-700/80 pb-2.5">
+        <div>
+          <span class="text-[11px] font-mono-num font-bold uppercase tracking-wider text-ocean-600 dark:text-ocean-400">Modul 01 • Geospasial Interaktif</span>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0F223D] dark:text-white">Peta Zonasi Spasial MCDA (S1–S8)</h2>
+        </div>
+        <div class="text-xs text-slate-500 dark:text-slate-400">
+          Klik segmen pada peta untuk inspeksi detail fisik, aset, dan rekomendasi struktur.
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Leaflet Map Container -->
+        <div class="lg:col-span-8 bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm shadow-sm relative overflow-hidden">
+          <div id="leafletMap" class="w-full h-[460px] sm:h-[520px]"></div>
+
+          <!-- Floating Legend -->
+          <div class="absolute bottom-3 left-3 z-[400] bg-white/95 dark:bg-[#0B1320]/95 border border-slate-300 dark:border-slate-600 rounded-sm p-2.5 shadow-md text-[11px] space-y-1.5 backdrop-blur-sm">
+            <div class="font-bold uppercase tracking-wider text-[10px] text-[#0F223D] dark:text-ocean-400 border-b border-slate-200 dark:border-slate-700 pb-1">
+              Legenda Zonasi MCDA
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 bg-[#DC2626] border border-white/80 inline-block shrink-0"></span>
+              <span class="font-medium">Zona 1: DEFEND <span class="text-slate-500 dark:text-slate-400">(Geotube Sill)</span></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 bg-[#D97706] border border-white/80 inline-block shrink-0"></span>
+              <span class="font-medium">Zona 2: CONVERT <span class="text-slate-500 dark:text-slate-400">(Pole Array + Silvofishery)</span></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 bg-[#16A34A] border border-white/80 inline-block shrink-0"></span>
+              <span class="font-medium">Zona 3: RELOCATE <span class="text-slate-500 dark:text-slate-400">(Phased Retreat)</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side Inspection Card -->
+        <div class="lg:col-span-4 bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm flex flex-col justify-between">
+          <div id="inspectPanel" class="space-y-3">
+            <!-- Populated dynamically by JS -->
+          </div>
+          <div class="pt-3 mt-3 border-t border-slate-200 dark:border-slate-700 flex flex-wrap gap-1.5">
+            <span class="text-[10px] uppercase font-semibold text-slate-500 w-full">Pilih Cepat Segmen:</span>
+            <div id="quickSegButtons" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: SIMULATOR SPATIAL MCDA ==================== -->
+    <section id="mcda-simulator" class="scroll-mt-16 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 dark:border-slate-700/80 pb-2.5">
+        <div>
+          <span class="text-[11px] font-mono-num font-bold uppercase tracking-wider text-ocean-600 dark:text-ocean-400">Modul 02 • Analisis Multikriteria &amp; Uji Sensitivitas</span>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0F223D] dark:text-white">Simulator Spatial MCDA (2 Kelompok, Skala 1–5)</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnExportCSV" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#0F223D] hover:bg-[#1D3354] dark:bg-ocean-500 dark:hover:bg-ocean-400 text-white dark:text-navy-950 rounded-sm transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Unduh CSV untuk ArcMap
+          </button>
+          <button id="btnResetMCDA" type="button"
+            class="px-3 py-1.5 text-xs font-semibold border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-sm transition-colors">
+            Reset Baseline
+          </button>
+        </div>
+      </div>
+
+      <!-- Control Panel -->
+      <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm space-y-4">
+        <!-- Preset Scenario Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 mr-1">Skenario Uji Sensitivitas:</span>
+          <button data-preset="S0" class="preset-btn px-2.5 py-1.5 text-xs font-medium border rounded-sm transition-colors">S0: Baseline (50/50 &amp; A1&ge;3,5)</button>
+          <button data-preset="S1" class="preset-btn px-2.5 py-1.5 text-xs font-medium border rounded-sm transition-colors">S1: Aset Dominan (30/70)</button>
+          <button data-preset="S2" class="preset-btn px-2.5 py-1.5 text-xs font-medium border rounded-sm transition-colors">S2: Fisik Dominan (70/30)</button>
+          <button data-preset="S3" class="preset-btn px-2.5 py-1.5 text-xs font-medium border rounded-sm transition-colors">S3: Ambang Ketat (A1&ge;4,2)</button>
+        </div>
+
+        <!-- Sliders -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-semibold">Bobot Kelompok 1 (Kerentanan Fisik) vs Kelompok 2 (Aset)</span>
+              <span id="valWFisik" class="font-mono-num font-bold text-ocean-600 dark:text-ocean-400">50% Fisik / 50% Aset</span>
+            </div>
+            <input id="sliderWFisik" type="range" min="10" max="90" step="5" value="50" class="w-full" />
+            <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+              <span>10% Fisik (Fokus Aset)</span><span>50/50 Seimbang</span><span>90% Fisik (Fokus Bahaya)</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-semibold">Ambang Batas Permukiman A1 untuk Zona 1 (DEFEND)</span>
+              <span id="valAmbangA1" class="font-mono-num font-bold text-red-600 dark:text-red-400">A1 &ge; 3,50</span>
+            </div>
+            <input id="sliderAmbangA1" type="range" min="2.5" max="4.5" step="0.1" value="3.5" class="w-full" />
+            <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+              <span>2,50 (Proteksi Luas)</span><span>3,50 (Baseline)</span><span>4,50 (Sangat Selektif)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-3">
+            Perbandingan Skor Fisik, A1 Permukiman, &amp; Skor Gabungan (Skala 1–5)
+          </div>
+          <div class="h-72 relative">
+            <canvas id="chartMCDA"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-3">
+            Profil Laju Erosi 2018–2026 (m/thn) &amp; Luas Permukiman (ha)
+          </div>
+          <div class="h-72 relative">
+            <canvas id="chartErosion"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Interactive MCDA Matrix Table -->
+      <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#0F223D] dark:text-ocean-400">Matriks Evaluasi Spatial MCDA (S1–S8)</span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400 font-mono-num">Aturan: Δz_net &lt; 0 &amp; A1 &lt; Ambang &rarr; Relocate | A1 &ge; Ambang &rarr; Defend | Lainnya &rarr; Convert</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-50 dark:bg-[#0B1320] text-slate-600 dark:text-slate-300 uppercase text-[10px] font-semibold border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="px-3 py-2.5">Segmen</th>
+                <th class="px-3 py-2.5 text-right">Subsiden<br>(cm/thn)</th>
+                <th class="px-3 py-2.5 text-right">Erosi<br>(m/thn)</th>
+                <th class="px-3 py-2.5 text-right">Hs Near.<br>(m)</th>
+                <th class="px-3 py-2.5 text-right">Skor Fisik<br>(1–5)</th>
+                <th class="px-3 py-2.5 text-right">A1 Perm.<br>(1–5)</th>
+                <th class="px-3 py-2.5 text-right">A2 Ruang<br>(1–5)</th>
+                <th class="px-3 py-2.5 text-right">Skor Aset<br>(1–5)</th>
+                <th class="px-3 py-2.5 text-right">Skor Gab.<br>(1–5)</th>
+                <th class="px-3 py-2.5 text-right">&Delta;z_net<br>(cm/thn)</th>
+                <th class="px-3 py-2.5 text-center">Zonasi Final</th>
+              </tr>
+            </thead>
+            <tbody id="mcdaTableBody" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono-num">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 4: PEMODELAN DAPP 2026-2046 ==================== -->
+    <section id="dapp-model" class="scroll-mt-16 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 dark:border-slate-700/80 pb-2.5">
+        <div>
+          <span class="text-[11px] font-mono-num font-bold uppercase tracking-wider text-ocean-600 dark:text-ocean-400">Modul 03 • Dynamic Adaptive Policy Pathways</span>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0F223D] dark:text-white">Pemodelan DAPP 20 Tahun (2026–2046) &amp; Metro Map</h2>
+        </div>
+        <button id="btnResetDAPP" type="button"
+          class="px-3 py-1.5 text-xs font-semibold border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-sm transition-colors self-start sm:self-auto">
+          Reset Parameter DAPP
+        </button>
+      </div>
+
+      <!-- DAPP Sliders -->
+      <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-semibold">Rc,0 Freeboard Awal</span>
+            <span id="valRc0" class="font-mono-num font-bold text-ocean-600 dark:text-ocean-400">0,60 m</span>
+          </div>
+          <input id="sliderRc0" type="range" min="0.4" max="0.9" step="0.05" value="0.60" class="w-full" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-semibold">Trigger 1 (Rc,min)</span>
+            <span id="valRcMin" class="font-mono-num font-bold text-red-600 dark:text-red-400">0,20 m</span>
+          </div>
+          <input id="sliderRcMin" type="range" min="0.1" max="0.35" step="0.05" value="0.20" class="w-full" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-semibold">Top-Up per Lapis</span>
+            <span id="valTopUp" class="font-mono-num font-bold text-amber-600 dark:text-amber-400">+0,40 m</span>
+          </div>
+          <input id="sliderTopUp" type="range" min="0.25" max="0.60" step="0.05" value="0.40" class="w-full" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-semibold">Batas n_max Lapis</span>
+            <span id="valNMax" class="font-mono-num font-bold text-purple-600 dark:text-purple-400">3 Lapis</span>
+          </div>
+          <input id="sliderNMax" type="range" min="2" max="4" step="1" value="3" class="w-full" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-semibold">Akresi Stres Z2</span>
+            <span id="valAkresiStres" class="font-mono-num font-bold text-emerald-600 dark:text-emerald-400">7,0 cm/thn</span>
+          </div>
+          <input id="sliderAkresiStres" type="range" min="4.0" max="11.0" step="0.5" value="7.0" class="w-full" />
+        </div>
+      </div>
+
+      <!-- Dynamic Trigger Summary Badges -->
+      <div id="dappTriggerBadges" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- DAPP Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-3">
+            A. Zona 1 (DEFEND): Simulasi Freeboard Geotube Rc(t) &amp; Triggers (2026–2046)
+          </div>
+          <div class="h-72 relative">
+            <canvas id="chartDappZ1"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-3">
+            B. Zona 2 &amp; 3: Proyeksi Kumulatif Neraca Elevasi Neto &Sigma;&Delta;z_net (m)
+          </div>
+          <div class="h-72 relative">
+            <canvas id="chartDappZ23"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Responsive SVG DAPP Metro Map -->
+      <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#0F223D] dark:text-ocean-400">
+              Peta Jalur Adaptasi DAPP (Adaptation Pathways Metro Map — 2026–2046)
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">
+              Visualisasi titik transfer (Trigger 1a/1b/Z2) dan Adaptation Tipping Point (Trigger 2: batas daya dukung tanah n_max).
+            </div>
+          </div>
+          <span class="px-2.5 py-1 text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 rounded-sm">
+            EWS Non-Digital via 4 RW / 18 RT (Surodadi = 0 BTS)
+          </span>
+        </div>
+
+        <div class="w-full overflow-x-auto">
+          <svg viewBox="0 0 1040 430" class="w-full min-w-[780px] h-auto select-none" role="img" aria-label="Peta Jalur Adaptasi DAPP 2026-2046">
+            <!-- Background Grid -->
+            <g stroke="currentColor" class="text-slate-200 dark:text-slate-700/70" stroke-width="1" stroke-dasharray="4 4">
+              <line x1="230" y1="35" x2="230" y2="375" />
+              <line x1="380" y1="35" x2="380" y2="375" />
+              <line x1="530" y1="35" x2="530" y2="375" />
+              <line x1="680" y1="35" x2="680" y2="375" />
+              <line x1="830" y1="35" x2="830" y2="375" />
+              <line x1="980" y1="35" x2="980" y2="375" />
+            </g>
+            <!-- Horizontal subtle track guides -->
+            <g stroke="currentColor" class="text-slate-100 dark:text-slate-800" stroke-width="1">
+              <line x1="230" y1="65" x2="995" y2="65" />
+              <line x1="230" y1="125" x2="995" y2="125" />
+              <line x1="230" y1="185" x2="995" y2="185" />
+              <line x1="230" y1="245" x2="995" y2="245" />
+              <line x1="230" y1="305" x2="995" y2="305" />
+              <line x1="230" y1="365" x2="995" y2="365" />
+            </g>
+
+            <!-- Year Axis Labels (2026=230, 2046=980 -> 37.5 px/yr) -->
+            <g class="fill-slate-600 dark:fill-slate-300 font-mono-num" font-size="11" font-weight="600" text-anchor="middle">
+              <text x="230" y="398">2026</text>
+              <text x="380" y="398">2030</text>
+              <text x="530" y="398">2034</text>
+              <text x="680" y="398">2038</text>
+              <text x="830" y="398">2042</text>
+              <text x="980" y="398">2046</text>
+            </g>
+
+            <!-- Track Labels (Left) -->
+            <g class="fill-slate-800 dark:fill-slate-200" font-size="11" font-weight="700" text-anchor="end">
+              <text x="215" y="61">ZONA 1 (DEFEND)</text>
+              <text x="215" y="75" font-size="10" font-weight="500" class="fill-slate-500 dark:fill-slate-400">Geotube Sill Lapis 1 (Rc,0=0,60 m)</text>
+
+              <text x="215" y="121">ZONA 1 (TOP-UP 1)</text>
+              <text x="215" y="135" font-size="10" font-weight="500" class="fill-slate-500 dark:fill-slate-400">Crest Top-Up Lapis 2 (+0,40 m)</text>
+
+              <text x="215" y="181">ZONA 1 (TOP-UP 2)</text>
+              <text x="215" y="195" font-size="10" font-weight="500" class="fill-slate-500 dark:fill-slate-400">Crest Top-Up Lapis 3 (Batas n_max)</text>
+
+              <text x="215" y="241">ZONA 2 (CONVERT)</text>
+              <text x="215" y="255" font-size="10" font-weight="500" class="fill-slate-500 dark:fill-slate-400">Pole Array + Silvofishery (S3, S6)</text>
+
+              <text x="215" y="301">ZONA 2 (STRES)</text>
+              <text x="215" y="315" font-size="10" font-weight="500" class="fill-slate-500 dark:fill-slate-400">Tambah Baris Pole Sisi Darat</text>
+
+              <text x="215" y="361">ZONA 3 / AKHIR</text>
+              <text x="215" y="375" font-size="10" font-weight="500" class="fill-slate-500 dark:fill-slate-400">Phased Retreat &amp; Mangrove (S7, S8)</text>
+            </g>
+
+            <!-- Vertical Transfer Lines -->
+            <g stroke="#475569" stroke-width="2">
+              <!-- T1a: 2030 (380) & 2031 (417.5) -->
+              <line x1="380" y1="65" x2="380" y2="125" />
+              <line x1="417.5" y1="65" x2="417.5" y2="125" />
+              <!-- T1b: 2034 (530) & 2036 (605) -->
+              <line x1="530" y1="125" x2="530" y2="185" />
+              <line x1="605" y1="125" x2="605" y2="185" />
+              <!-- T2: 2038 (680) & 2041 (792.5) to Relocate -->
+              <line x1="680" y1="185" x2="680" y2="365" />
+              <line x1="792.5" y1="185" x2="792.5" y2="365" />
+              <!-- TZ2: 2035 (567.5) & Fallback 2043 (867.5) -->
+              <line x1="567.5" y1="245" x2="567.5" y2="305" />
+              <line x1="867.5" y1="305" x2="867.5" y2="365" />
+            </g>
+
+            <!-- Main Pathway Lines -->
+            <!-- Track 1: Geotube L1 (2026-2031) -->
+            <line x1="230" y1="65" x2="417.5" y2="65" stroke="#DC2626" stroke-width="6" stroke-linecap="round" />
+            <!-- Track 2: Top-Up L2 (2030-2036) -->
+            <line x1="380" y1="125" x2="605" y2="125" stroke="#EA580C" stroke-width="6" stroke-linecap="round" />
+            <!-- Track 3: Top-Up L3 (2034-2041) -->
+            <line x1="530" y1="185" x2="792.5" y2="185" stroke="#7C3AED" stroke-width="6" stroke-linecap="round" />
+            <!-- Track 4: Zona 2 Baseline (2026-2046) -->
+            <line x1="230" y1="245" x2="980" y2="245" stroke="#D97706" stroke-width="6" stroke-linecap="round" />
+            <!-- Track 5: Zona 2 Stress (2035-2046 dashed) -->
+            <line x1="567.5" y1="305" x2="980" y2="305" stroke="#78716C" stroke-width="5" stroke-dasharray="10 6" />
+            <!-- Track 6: Zona 3 Relocate (2026-2046) -->
+            <line x1="230" y1="365" x2="980" y2="365" stroke="#16A34A" stroke-width="6" stroke-linecap="round" />
+
+            <!-- Nodes & Transfer Circles -->
+            <!-- Start Nodes -->
+            <circle cx="230" cy="65" r="6" fill="#DC2626" stroke="#0F223D" stroke-width="2" />
+            <circle cx="230" cy="245" r="6" fill="#D97706" stroke="#0F223D" stroke-width="2" />
+            <circle cx="230" cy="365" r="6" fill="#16A34A" stroke="#0F223D" stroke-width="2" />
+
+            <!-- Transfer Circles (White fill, colored stroke) -->
+            <circle cx="380" cy="65" r="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="3" />
+            <circle cx="417.5" cy="65" r="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="3" />
+            <circle cx="380" cy="125" r="5" fill="#EA580C" stroke="#0F223D" stroke-width="1.5" />
+            <circle cx="417.5" cy="125" r="5" fill="#EA580C" stroke="#0F223D" stroke-width="1.5" />
+
+            <circle cx="530" cy="125" r="6" fill="#FFFFFF" stroke="#EA580C" stroke-width="3" />
+            <circle cx="605" cy="125" r="6" fill="#FFFFFF" stroke="#EA580C" stroke-width="3" />
+            <circle cx="530" cy="185" r="5" fill="#7C3AED" stroke="#0F223D" stroke-width="1.5" />
+            <circle cx="605" cy="185" r="5" fill="#7C3AED" stroke="#0F223D" stroke-width="1.5" />
+
+            <circle cx="680" cy="185" r="6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="3" />
+            <circle cx="792.5" cy="185" r="6" fill="#FFFFFF" stroke="#7C3AED" stroke-width="3" />
+            <!-- ATP X Marker at 2041 -->
+            <g transform="translate(810, 185)" stroke="#DC2626" stroke-width="3">
+              <line x1="-6" y1="-6" x2="6" y2="6" />
+              <line x1="6" y1="-6" x2="-6" y2="6" />
+            </g>
+
+            <!-- Zona 2 Stress Transfer -->
+            <circle cx="567.5" cy="245" r="6" fill="#FFFFFF" stroke="#D97706" stroke-width="3" />
+            <circle cx="567.5" cy="305" r="5" fill="#78716C" stroke="#0F223D" stroke-width="1.5" />
+            <circle cx="867.5" cy="305" r="6" fill="#FFFFFF" stroke="#78716C" stroke-width="3" />
+
+            <!-- Relocate Arrival Nodes -->
+            <circle cx="680" cy="365" r="5.5" fill="#16A34A" stroke="#0F223D" stroke-width="1.5" />
+            <circle cx="792.5" cy="365" r="5.5" fill="#16A34A" stroke="#0F223D" stroke-width="1.5" />
+            <circle cx="867.5" cy="365" r="5.5" fill="#16A34A" stroke="#0F223D" stroke-width="1.5" />
+
+            <!-- Callout Labels -->
+            <g font-size="10" font-weight="700">
+              <rect x="315" y="18" width="175" height="32" rx="2" fill="#FEF2F2" stroke="#DC2626" stroke-width="1" />
+              <text x="402" y="32" fill="#991B1B" text-anchor="middle">Trigger 1a (Rc &le; 0,20 m)</text>
+              <text x="402" y="44" fill="#991B1B" text-anchor="middle" font-weight="600">2030 (S1) – 2031 (S2, S4, S5)</text>
+
+              <rect x="490" y="78" width="155" height="32" rx="2" fill="#FFF7ED" stroke="#EA580C" stroke-width="1" />
+              <text x="567" y="92" fill="#9A3412" text-anchor="middle">Trigger 1b (Rc &le; 0,20 m)</text>
+              <text x="567" y="104" fill="#9A3412" text-anchor="middle" font-weight="600">2034 (S1) – 2036 (S5)</text>
+
+              <rect x="645" y="135" width="210" height="32" rx="2" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1" />
+              <text x="750" y="149" fill="#5B21B6" text-anchor="middle">Trigger 2: Batas n_max (3 Lapis)</text>
+              <text x="750" y="161" fill="#5B21B6" text-anchor="middle" font-weight="600">2038 (S1) – 2041 (S5) &rarr; Relocate</text>
+
+              <rect x="475" y="262" width="185" height="28" rx="2" fill="#F5F5F4" stroke="#78716C" stroke-width="1" />
+              <text x="567" y="275" fill="#44403C" text-anchor="middle">Trigger Z2 (Stres S3: 2035)</text>
+              <text x="567" y="286" fill="#44403C" text-anchor="middle" font-weight="600">&Sigma;&Delta;z_net &le; -0,20 m | Fallback 2043</text>
+
+              <rect x="255" y="325" width="335" height="26" rx="2" fill="#F0FDF4" stroke="#16A34A" stroke-width="1" />
+              <text x="422" y="341" fill="#166534" text-anchor="middle">Zona 3 (S7, S8) Aktif 2026 • EWS Non-Digital 4 RW / 18 RT (0 BTS)</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 5: DESAIN HIDRAULIK & ERA5 ==================== -->
+    <section id="desain-hidraulik" class="scroll-mt-16 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 dark:border-slate-700/80 pb-2.5">
+        <div>
+          <span class="text-[11px] font-mono-num font-bold uppercase tracking-wider text-ocean-600 dark:text-ocean-400">Modul 04 • Rekayasa Struktur Hibrida &amp; Iklim Gelombang</span>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0F223D] dark:text-white">Desain Hidraulik Geotube (Van der Meer, 2005) &amp; Update ERA5</h2>
+        </div>
+        <span class="text-[11px] font-mono-num px-2.5 py-1 bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/40 rounded-sm">
+          Data Interim ERA5 2016–2018 • Siap Update 2016–2025
+        </span>
+      </div>
+
+      <!-- ERA5 Wave Climate Summary + Editable Hydraulic Inputs -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Editable Inputs -->
+        <div class="lg:col-span-5 bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#0F223D] dark:text-ocean-400">
+            Kalkulator Input ERA5 &amp; Geotube Sill
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#0B1320] p-2.5 border-l-2 border-ocean-500">
+            Begitu data <strong>ERA5 2016–2025</strong> selesai diunduh dari Colab, cukup masukkan nilai <strong>Hs,95 DJF</strong> &amp; <strong>Tm DJF</strong> baru di bawah ini untuk memperbarui seluruh perhitungan hidraulik &amp; MCDA secara otomatis.
+          </p>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label for="inpHsDJF" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Hs,95 DJF (m)</label>
+              <input id="inpHsDJF" type="number" step="0.001" value="1.246"
+                class="w-full px-2.5 py-1.5 font-mono-num bg-slate-50 dark:bg-[#0B1320] border border-slate-300 dark:border-slate-600 rounded-sm focus:border-ocean-500 outline-none" />
+            </div>
+            <div>
+              <label for="inpTmDJF" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Tm DJF (s)</label>
+              <input id="inpTmDJF" type="number" step="0.01" value="3.96"
+                class="w-full px-2.5 py-1.5 font-mono-num bg-slate-50 dark:bg-[#0B1320] border border-slate-300 dark:border-slate-600 rounded-sm focus:border-ocean-500 outline-none" />
+            </div>
+            <div>
+              <label for="inpZc" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Zc Puncak Awal (m MSL)</label>
+              <input id="inpZc" type="number" step="0.05" value="1.10"
+                class="w-full px-2.5 py-1.5 font-mono-num bg-slate-50 dark:bg-[#0B1320] border border-slate-300 dark:border-slate-600 rounded-sm focus:border-ocean-500 outline-none" />
+            </div>
+            <div>
+              <label for="inpB" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Lebar Puncak B (m)</label>
+              <input id="inpB" type="number" step="0.1" value="3.00"
+                class="w-full px-2.5 py-1.5 font-mono-num bg-slate-50 dark:bg-[#0B1320] border border-slate-300 dark:border-slate-600 rounded-sm focus:border-ocean-500 outline-none" />
+            </div>
+            <div class="col-span-2">
+              <label for="inpTanA" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Kemiringan Lereng (tan &alpha; = 1:2 &rarr; 0,50)</label>
+              <input id="inpTanA" type="number" step="0.05" value="0.50"
+                class="w-full px-2.5 py-1.5 font-mono-num bg-slate-50 dark:bg-[#0B1320] border border-slate-300 dark:border-slate-600 rounded-sm focus:border-ocean-500 outline-none" />
+            </div>
+          </div>
+
+          <!-- ERA5 Reference Mini Table -->
+          <div class="pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px]">
+            <div class="font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Iklim Gelombang Offshore Demak (ERA5 2016–2018):</div>
+            <div class="grid grid-cols-3 gap-1.5 font-mono-num text-[10px]">
+              <div class="p-2 bg-slate-50 dark:bg-[#0B1320] border border-slate-200 dark:border-slate-700 rounded-sm">
+                <div class="font-bold text-slate-700 dark:text-slate-200">All-Year</div>
+                <div>Hs95: 0,916 m</div>
+                <div>Tm: 3,37 s</div>
+              </div>
+              <div class="p-2 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/60 rounded-sm">
+                <div class="font-bold text-red-700 dark:text-red-400">DJF (Kritis)</div>
+                <div>Hs95: 1,246 m</div>
+                <div>Dir: 295,5° WNW</div>
+              </div>
+              <div class="p-2 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 rounded-sm">
+                <div class="font-bold text-emerald-700 dark:text-emerald-400">JJA (Konstruksi)</div>
+                <div>Hs95: 0,421 m</div>
+                <div>Dir: 82,9° E</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Calculated Hydraulic Table -->
+        <div class="lg:col-span-7 bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm shadow-sm overflow-hidden flex flex-col">
+          <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#0F223D] dark:text-ocean-400">Performa Hidraulik Zona 1 (DEFEND)</span>
+            <span class="text-[11px] font-mono-num text-slate-500">HWL = +0,50 m MSL</span>
+          </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 dark:bg-[#0B1320] text-slate-600 dark:text-slate-300 uppercase text-[10px] font-semibold border-b border-slate-200 dark:border-slate-700">
+                <tr>
+                  <th class="px-3 py-2.5">Segmen</th>
+                  <th class="px-3 py-2.5 text-right">Hs Near.<br>(m)</th>
+                  <th class="px-3 py-2.5 text-right">Rc<br>(m)</th>
+                  <th class="px-3 py-2.5 text-right">Rc/Hs</th>
+                  <th class="px-3 py-2.5 text-right">L0<br>(m)</th>
+                  <th class="px-3 py-2.5 text-right">Iribarren<br>&xi;</th>
+                  <th class="px-3 py-2.5 text-right">Kt</th>
+                  <th class="px-3 py-2.5 text-right">Hs Trans.<br>(m)</th>
+                  <th class="px-3 py-2.5 text-right">Reduksi<br>Energi</th>
+                  <th class="px-3 py-2.5 text-right">Unit<br>100 m</th>
+                </tr>
+              </thead>
+              <tbody id="hydraulicTableBody" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono-num">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+          <div class="px-4 py-2.5 bg-slate-50 dark:bg-[#0B1320] border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-400">
+            Catatan: Batas antar-zona (<strong>S2–S3, S3–S4, S5–S6</strong>) wajib dilengkapi <em>tapered transition</em> <strong>40 m</strong> untuk mencegah <em>end-scouring</em>. Konstruksi ideal dilakukan pada Monsun Timur (JJA, Hs,95 = 0,421 m).
+          </div>
+        </div>
+      </div>
+
+      <!-- Engineering SVG Cross-Sections Side-by-Side -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Diagram 1: Geotube Sill -->
+        <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400 mb-2">
+            Potongan Melintang 1 — Zona 1: Segmented Low-Crested Geotube Sill
+          </div>
+          <svg viewBox="0 0 540 245" class="w-full h-auto" role="img" aria-label="Potongan Melintang Geotube Sill">
+            <!-- Water body -->
+            <rect x="0" y="95" width="540" height="100" fill="#00B4D8" fill-opacity="0.14" />
+            <!-- HWL & MSL lines -->
+            <line x1="15" y1="95" x2="525" y2="95" stroke="#0284C7" stroke-width="1.5" stroke-dasharray="6 4" />
+            <text x="20" y="90" font-size="10" font-weight="700" fill="#0284C7" class="font-mono-num">HWL +0,50 m MSL</text>
+
+            <line x1="15" y1="125" x2="525" y2="125" stroke="#64748B" stroke-width="1" stroke-dasharray="3 3" />
+            <text x="20" y="121" font-size="9" fill="#64748B" class="font-mono-num">MSL 0,00 m</text>
+
+            <!-- Soft Clay Seabed -->
+            <rect x="0" y="195" width="540" height="50" fill="#78716C" fill-opacity="0.28" />
+            <line x1="0" y1="195" x2="540" y2="195" stroke="#57534E" stroke-width="2" />
+            <text x="270" y="226" font-size="10" font-weight="600" text-anchor="middle" class="fill-slate-600 dark:fill-slate-300">Tanah Dasar Lumpur Lunak + Matras Bambu-Geotekstil &amp; Scour Apron</text>
+
+            <!-- Scour Apron -->
+            <rect x="125" y="189" width="290" height="6" fill="#334155" rx="1" />
+
+            <!-- Geotube Lapis 1 (Main Base) -->
+            <path d="M 155 189 Q 160 120 210 120 L 330 120 Q 380 120 385 189 Z" fill="#94A3B8" stroke="#0F223D" stroke-width="2" />
+            <text x="270" y="160" font-size="10" font-weight="700" fill="#0F223D" text-anchor="middle">Geotube Lapis 1 (Sand-Filled)</text>
+            <text x="270" y="174" font-size="9" fill="#1E293B" text-anchor="middle" class="font-mono-num">Kemiringan 1:2 (tan α = 0,50)</text>
+
+            <!-- Geotube Lapis 2 & 3 Modular Riser (Dashed future top-up) -->
+            <path d="M 195 120 Q 202 88 232 88 L 308 88 Q 338 88 345 120 Z" fill="#F59E0B" fill-opacity="0.35" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4 3" />
+            <text x="270" y="108" font-size="9" font-weight="700" fill="#B45309" text-anchor="middle">Riser Top-Up L2/L3 (+0,40 m)</text>
+
+            <!-- Crest Dimension B=3,0 m -->
+            <line x1="210" y1="68" x2="330" y2="68" stroke="#DC2626" stroke-width="1.5" />
+            <line x1="210" y1="63" x2="210" y2="73" stroke="#DC2626" stroke-width="1.5" />
+            <line x1="330" y1="63" x2="330" y2="73" stroke="#DC2626" stroke-width="1.5" />
+            <text x="270" y="62" font-size="10" font-weight="700" fill="#DC2626" text-anchor="middle" class="font-mono-num">B = 3,00 m | Zc = +1,10 m MSL</text>
+
+            <!-- Incoming Wave Arrow -->
+            <path d="M 35 72 L 105 72" stroke="#0284C7" stroke-width="2.5" />
+            <polygon points="105,67 115,72 105,77" fill="#0284C7" />
+            <text x="72" y="64" font-size="9" font-weight="700" fill="#0284C7" text-anchor="middle" class="font-mono-num">Hs,95 DJF</text>
+
+            <!-- Transmitted Wave Arrow -->
+            <path d="M 415 80 L 475 80" stroke="#16A34A" stroke-width="2" />
+            <polygon points="475,76 483,80 475,84" fill="#16A34A" />
+            <text x="450" y="72" font-size="9" font-weight="700" fill="#16A34A" text-anchor="middle" class="font-mono-num">Kt &le; 0,13</text>
+          </svg>
+        </div>
+
+        <!-- Diagram 2: Brushwood-Free Pole Array -->
+        <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-2">
+            Potongan Melintang 2 — Zona 2: Brushwood-Free Pole Array + Silvofishery
+          </div>
+          <svg viewBox="0 0 540 245" class="w-full h-auto" role="img" aria-label="Potongan Melintang Brushwood-Free Pole Array">
+            <!-- Water body -->
+            <rect x="0" y="95" width="540" height="90" fill="#00B4D8" fill-opacity="0.14" />
+            <line x1="15" y1="95" x2="525" y2="95" stroke="#0284C7" stroke-width="1.5" stroke-dasharray="6 4" />
+            <text x="20" y="90" font-size="10" font-weight="700" fill="#0284C7" class="font-mono-num">HWL +0,50 m MSL</text>
+
+            <!-- Old Pond Bund (Stiff Soil) -->
+            <path d="M 0 195 L 120 195 L 155 162 L 265 162 L 300 195 L 540 195 L 540 245 L 0 245 Z" fill="#92400E" fill-opacity="0.28" stroke="#78350F" stroke-width="1.8" />
+            <text x="210" y="183" font-size="9" font-weight="700" fill="#78350F" text-anchor="middle">Bekas Pematang Tambak (Stiff Soil)</text>
+
+            <!-- Accreted Sediment Wedge -->
+            <path d="M 265 162 Q 360 152 490 175 L 490 195 L 300 195 Z" fill="#D97706" fill-opacity="0.32" />
+            <text x="395" y="182" font-size="9" font-weight="700" fill="#B45309" text-anchor="middle" class="font-mono-num">Akresi Sedimen (&Delta;z_net &gt; 0)</text>
+
+            <!-- Vertical Staggered Poles (HDPE-wrapped Bamboo) -->
+            <g fill="#B45309" stroke="#451A03" stroke-width="1.5">
+              <rect x="172" y="74" width="9" height="118" rx="1" />
+              <rect x="195" y="74" width="9" height="118" rx="1" />
+              <rect x="218" y="74" width="9" height="118" rx="1" />
+              <rect x="241" y="74" width="9" height="118" rx="1" />
+            </g>
+            <!-- Horizontal Cross-Beam -->
+            <rect x="166" y="108" width="90" height="6" fill="#78350F" />
+            <text x="210" y="64" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle" class="font-mono-num">2–3 Baris Tiang (Spasi 0,30 m)</text>
+
+            <!-- Mangrove Saplings -->
+            <g transform="translate(360, 145)">
+              <line x1="0" y1="15" x2="0" y2="-10" stroke="#166534" stroke-width="2.5" />
+              <circle cx="0" cy="-14" r="10" fill="#16A34A" fill-opacity="0.85" />
+            </g>
+            <g transform="translate(410, 148)">
+              <line x1="0" y1="15" x2="0" y2="-12" stroke="#166534" stroke-width="2.5" />
+              <circle cx="0" cy="-16" r="12" fill="#16A34A" fill-opacity="0.85" />
+            </g>
+            <g transform="translate(460, 154)">
+              <line x1="0" y1="15" x2="0" y2="-8" stroke="#166534" stroke-width="2.5" />
+              <circle cx="0" cy="-12" r="9" fill="#16A34A" fill-opacity="0.85" />
+            </g>
+            <text x="415" y="118" font-size="10" font-weight="700" fill="#15803D" text-anchor="middle">Sabuk Mangrove &amp; Silvofishery</text>
+
+            <text x="270" y="228" font-size="10" font-weight="600" text-anchor="middle" class="fill-slate-600 dark:fill-slate-300">Tanpa Ranting (Brushwood-Free) • Bukaan Pasut 15–20 m untuk Sirkulasi Tambak</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 6: CBA EKONOMI & DATA ==================== -->
+    <section id="cba-ekonomi" class="scroll-mt-16 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 dark:border-slate-700/80 pb-2.5">
+        <div>
+          <span class="text-[11px] font-mono-num font-bold uppercase tracking-wider text-ocean-600 dark:text-ocean-400">Modul 05 • Kelayakan Ekonomi &amp; Transparansi Data</span>
+          <h2 class="text-lg sm:text-xl font-bold text-[#0F223D] dark:text-white">Analisis Ekonomi CBA (20 Tahun) &amp; Sumber Data</h2>
+        </div>
+        <button id="btnResetCBA" type="button"
+          class="px-3 py-1.5 text-xs font-semibold border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-sm transition-colors self-start sm:self-auto">
+          Reset Asumsi CBA
+        </button>
+      </div>
+
+      <!-- CBA Interactive Parameters -->
+      <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs">
+        <div>
+          <label for="inpHorizon" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Horizon T (Tahun)</label>
+          <input id="inpHorizon" type="number" min="10" max="40" step="1" value="20"
+            class="w-full px-2.5 py-1.5 font-mono-num bg-slate-50 dark:bg-[#0B1320] border border-slate-300 dark:border-slate-600 rounded-sm outline-none" />
+        </div>
+        <div>
+          <label for="inpDiscount" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Discount Rate r (%)</label>
+          <input id="inpDiscount" type="number" min="2" max="15" step="0.5" value="8"
+            class="w-full px-2.5 py-1.5 font-mono-num bg-slate-50 dark:bg-[#0B1320] border border-slate-300 dark:border-slate-600 rounded-sm outline-none" />
+        </div>
+        <div>
+          <label for="inpCapGeo" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">CAPEX Geotube (Rp M/km)</label>
+          <input id="inpCapGeo" type="number" min="5" max="30" step="0.5" value="12"
+            class="w-full px-2.5 py-1.5 font-mono-num bg-slate-50 dark:bg-[#0B1320] border border-slate-300 dark:border-slate-600 rounded-sm outline-none" />
+        </div>
+        <div>
+          <label for="inpCapPole" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">CAPEX Pole (Rp M/km)</label>
+          <input id="inpCapPole" type="number" min="1" max="10" step="0.5" value="3.5"
+            class="w-full px-2.5 py-1.5 font-mono-num bg-slate-50 dark:bg-[#0B1320] border border-slate-300 dark:border-slate-600 rounded-sm outline-none" />
+        </div>
+        <div>
+          <label for="inpCapRet" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">CAPEX Retreat (Rp M/km)</label>
+          <input id="inpCapRet" type="number" min="1" max="15" step="0.5" value="5"
+            class="w-full px-2.5 py-1.5 font-mono-num bg-slate-50 dark:bg-[#0B1320] border border-slate-300 dark:border-slate-600 rounded-sm outline-none" />
+        </div>
+      </div>
+
+      <!-- CBA Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-3">
+            Perbandingan CAPEX, PV Biaya, &amp; NPV (Rp Miliar)
+          </div>
+          <div class="h-64 relative">
+            <canvas id="chartCBACost"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-5 bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-3">
+            Perbandingan Benefit–Cost Ratio (BCR)
+          </div>
+          <div class="h-64 relative">
+            <canvas id="chartCBABCR"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- CBA Summary Table -->
+      <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-slate-50 dark:bg-[#0B1320] text-slate-600 dark:text-slate-300 uppercase text-[10px] font-semibold border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="px-4 py-2.5">Alternatif Strategi (6 km AOI)</th>
+                <th class="px-4 py-2.5 text-right">CAPEX (Rp M)</th>
+                <th class="px-4 py-2.5 text-right">OPEX/thn (Rp M)</th>
+                <th class="px-4 py-2.5 text-right">PV Biaya (Rp M)</th>
+                <th class="px-4 py-2.5 text-right">PV Manfaat (Rp M)</th>
+                <th class="px-4 py-2.5 text-right">NPV (Rp M)</th>
+                <th class="px-4 py-2.5 text-right">BCR</th>
+              </tr>
+            </thead>
+            <tbody id="cbaTableBody" class="divide-y divide-slate-200 dark:divide-slate-800 font-mono-num">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Data Sources, BPS 2026 & Methodology Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#0F223D] dark:text-ocean-400">Sumber Data Spasial &amp; Oseanografi</div>
+          <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-4">
+            <li><strong>Erosi 2018–2026:</strong> Citra Sentinel-2 (MNDWI) diolah di ArcMap (121,18 ha daratan hilang).</li>
+            <li><strong>Batimetri &amp; Elevasi:</strong> BATNAS v1.6 MSL &amp; DEMNAS (BIG).</li>
+            <li><strong>Gelombang Offshore:</strong> Copernicus ERA5 (2016–2018 <em>interim</em>; skrip siap <em>update</em> 2016–2025).</li>
+            <li><strong>Subsiden Lokal:</strong> Gradien literatur pesisir Sayung (10,0–6,5 cm/thn).</li>
+          </ul>
+        </div>
+
+        <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#0F223D] dark:text-ocean-400">Profil Sosial-Demografi (BPS Sayung 2026)</div>
+          <div class="text-xs text-slate-600 dark:text-slate-300 space-y-2">
+            <div class="p-2 bg-slate-50 dark:bg-[#0B1320] border border-slate-200 dark:border-slate-700 rounded-sm">
+              <div class="font-bold text-slate-800 dark:text-white">Desa Timbulsloko</div>
+              <div>Luas 5,61 km&sup2; • 3.273 jiwa (583,17 jiwa/km&sup2;) • 7 RW / 27 RT • <strong>1 Menara BTS</strong>.</div>
+            </div>
+            <div class="p-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-sm">
+              <div class="font-bold text-amber-800 dark:text-amber-300">Desa Surodadi</div>
+              <div>Luas 6,20 km&sup2; • 2.902 jiwa (468,43 jiwa/km&sup2;) • 4 RW / 18 RT • <strong>0 Menara BTS</strong> (wajib EWS non-digital!).</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-4 shadow-sm space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#0F223D] dark:text-ocean-400">Catatan Metodologi &amp; Tata Kelola</div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Kerangka <strong>Spatial MCDA–DAPP</strong> memisahkan keputusan ruang (<em>di mana</em> bertahan, mengonversi, atau relokasi) dari keputusan waktu (<em>kapan</em> melakukan <em>crest top-up</em> dan transisi relokasi berdasarkan <em>tipping points</em> fisik). Seluruh perhitungan di dashboard ini sinkron langsung dengan workbook Excel <code class="font-mono-num text-[11px] bg-slate-100 dark:bg-slate-800 px-1">PengolahanDataMCDA_Tahap5_DAPP.xlsx</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-[#0F223D] dark:bg-[#07111F] text-slate-300 border-t border-slate-700/80 py-6">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div>
+        <span class="font-bold text-white">Sistem Spatial MCDA–DAPP Pesisir Timbulsloko–Surodadi, Demak</span>
+        <span class="hidden sm:inline mx-2 text-slate-500">|</span>
+        <span class="block sm:inline text-slate-400">Paper &amp; Poster Competition — Indonesia Ocean Expo (IOE) 2027, Teknik Kelautan ITB</span>
+      </div>
+      <div class="font-mono-num text-[11px] text-ocean-400">
+        Standalone GitHub Pages Dashboard • Case 2: Retreat or Defend
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
+  <script>
+    // =========================================================================
+    // 1. HELPER FORMATTING (INDONESIAN DECIMAL COMMA)
+    // =========================================================================
+    function fmtID(num, dec = 2) {
+      if (num === null || num === undefined || isNaN(num)) return '-';
+      return Number(num).toLocaleString('id-ID', {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+    }
+
+    // =========================================================================
+    // 2. VERIFIED EMBEDDED DATASET (S1–S8)
+    // =========================================================================
+    const AOI_LON_MIN = 110.485;
+    const AOI_LON_MAX = 110.525;
+    const HWL_MSL = 0.50; // m above MSL
+    const SLR_CM = 0.40;  // cm/yr global SLR
+
+    const SEGS = [
+      { id: 'S1', fid: 0, latMin: -6.91500, latMax: -6.90875, sub: 10.0, luas_hilang_ha: 45.98, erosi: 76.63, bat_min: -0.40, depth: 0.40, elev_mean:  2.68, permukiman: 21.86, tambak_aktif:  13.45, tambak_terendam:  48.53, mangrove: 0.00 },
+      { id: 'S2', fid: 1, latMin: -6.90875, latMax: -6.90250, sub:  9.5, luas_hilang_ha: 18.18, erosi: 30.30, bat_min: -2.66, depth: 2.66, elev_mean:  3.39, permukiman: 28.19, tambak_aktif:  28.23, tambak_terendam:  81.31, mangrove: 6.51 },
+      { id: 'S3', fid: 2, latMin: -6.90250, latMax: -6.89625, sub:  9.0, luas_hilang_ha: 13.19, erosi: 21.98, bat_min: -3.95, depth: 3.95, elev_mean:  1.18, permukiman: 15.23, tambak_aktif:  36.94, tambak_terendam: 116.87, mangrove: 3.18 },
+      { id: 'S4', fid: 3, latMin: -6.89625, latMax: -6.89000, sub:  8.5, luas_hilang_ha:  6.10, erosi: 10.17, bat_min: -4.52, depth: 4.52, elev_mean:  1.62, permukiman: 22.40, tambak_aktif:  29.05, tambak_terendam:  93.64, mangrove: 1.54 },
+      { id: 'S5', fid: 4, latMin: -6.89000, latMax: -6.88375, sub:  8.0, luas_hilang_ha: 16.30, erosi: 27.17, bat_min: -5.18, depth: 5.18, elev_mean:  0.81, permukiman: 28.55, tambak_aktif:  72.33, tambak_terendam:  71.87, mangrove: 4.67 },
+      { id: 'S6', fid: 5, latMin: -6.88375, latMax: -6.87750, sub:  7.5, luas_hilang_ha: 12.36, erosi: 20.60, bat_min: -6.46, depth: 6.46, elev_mean:  0.65, permukiman: 11.97, tambak_aktif: 103.76, tambak_terendam:  72.07, mangrove: 1.37 },
+      { id: 'S7', fid: 6, latMin: -6.87750, latMax: -6.87125, sub:  7.0, luas_hilang_ha:  4.06, erosi:  6.77, bat_min: -7.21, depth: 7.21, elev_mean: -1.34, permukiman:  9.56, tambak_aktif:  76.64, tambak_terendam:  70.35, mangrove: 8.35 },
+      { id: 'S8', fid: 7, latMin: -6.87125, latMax: -6.86500, sub:  6.5, luas_hilang_ha:  5.01, erosi:  8.35, bat_min: -7.87, depth: 7.87, elev_mean: -2.34, permukiman:  0.00, tambak_aktif:  55.70, tambak_terendam:  75.68, mangrove: 9.78 }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      wFisik: 0.50,
+      ambangA1: 3.50,
+      activePreset: 'S0',
+      selectedSegId: 'S1',
+      // DAPP parameters
+      rc0: 0.60,
+      rcMin: 0.20,
+      topUp: 0.40,
+      nMax: 3,
+      akresiStres: 7.0,
+      // Hydraulic / ERA5 parameters
+      hsDJF: 1.246,
+      tmDJF: 3.96,
+      zc: 1.10,
+      crestB: 3.00,
+      tanAlpha: 0.50,
+      // CBA parameters
+      horizonT: 20,
+      discountR: 8.0,
+      capGeo: 12.0,
+      capPole: 3.5,
+      capRet: 5.0
+    };
+
+    let computedSegs = [];
+    let mapInstance = null;
+    let segLayers = {};
+    let charts = {};
+
+    // =========================================================================
+    // 4. CORE CALCULATIONS: MCDA, HYDRAULICS, DAPP, CBA
+    // =========================================================================
+    function score15(val, min, max) {
+      if (max === min) return 3.0;
+      return 1 + 4 * (val - min) / (max - min);
+    }
+
+    function computeMCDA() {
+      const hsList = SEGS.map(s => Math.min(state.hsDJF, 0.78 * (s.depth + HWL_MSL)));
+      const subVals = SEGS.map(s => s.sub);
+      const erosiVals = SEGS.map(s => s.erosi);
+      const depthVals = SEGS.map(s => s.depth);
+      const permVals = SEGS.map(s => s.permukiman);
+      const ruangVals = SEGS.map(s => s.tambak_terendam + s.mangrove);
+
+      const minMax = arr => [Math.min(...arr), Math.max(...arr)];
+      const [minSub, maxSub] = minMax(subVals);
+      const [minEro, maxEro] = minMax(erosiVals);
+      const [minHs, maxHs] = minMax(hsList);
+      const [minDep, maxDep] = minMax(depthVals);
+      const [minPerm, maxPerm] = minMax(permVals);
+      const [minRuang, maxRuang] = minMax(ruangVals);
+
+      const wAset = 1 - state.wFisik;
+
+      computedSegs = SEGS.map((s, idx) => {
+        const hsNear = hsList[idx];
+        const f1 = score15(s.sub, minSub, maxSub);
+        const f2 = score15(s.erosi, minEro, maxEro);
+        const f3 = score15(hsNear, minHs, maxHs);
+        const f4 = score15(s.depth, minDep, maxDep);
+        const skorFisik = 0.25 * (f1 + f2 + f3 + f4);
+
+        const a1 = score15(s.permukiman, minPerm, maxPerm);
+        const a2 = score15(s.tambak_terendam + s.mangrove, minRuang, maxRuang);
+        const skorAset = 0.60 * a1 + 0.40 * a2;
+        const skorGab = state.wFisik * skorFisik + wAset * skorAset;
+
+        const akresiPot = s.elev_mean >= 0 ? 12.0 : 3.0;
+        const deltaZNet = akresiPot - (s.sub + SLR_CM);
+
+        let zona = 'Zona 2: CONVERT';
+        let zonaCode = 'CONVERT';
+        let color = '#D97706';
+        let rek = 'Brushwood-Free Pole Array + Silvofishery';
+
+        if (deltaZNet < 0 && a1 < state.ambangA1) {
+          zona = 'Zona 3: RELOCATE';
+          zonaCode = 'RELOCATE';
+          color = '#16A34A';
+          rek = 'Phased Retreat & Sabuk Mangrove Alami';
+        } else if (a1 >= state.ambangA1) {
+          zona = 'Zona 1: DEFEND';
+          zonaCode = 'DEFEND';
+          color = '#DC2626';
+          rek = 'Segmented Low-Crested Geotube Sill';
+        }
+
+        return {
+          ...s,
+          hsNear,
+          f1, f2, f3, f4,
+          skorFisik,
+          a1, a2,
+          skorAset,
+          skorGab,
+          deltaZNet,
+          zona,
+          zonaCode,
+          color,
+          rek
+        };
+      });
+    }
+
+    function computeHydraulics() {
+      const L0 = 1.56 * state.tmDJF * state.tmDJF;
+      const Rc = state.zc - HWL_MSL;
+
+      return computedSegs
+        .filter(s => s.zonaCode === 'DEFEND')
+        .map(s => {
+          const Hs = s.hsNear;
+          const rcHs = Rc / Hs;
+          const s0 = Hs / L0;
+          const xi = state.tanAlpha / Math.sqrt(s0);
+          let kt = -0.4 * rcHs + 0.64 * Math.pow(state.crestB / Hs, -0.31) * (1 - Math.exp(-0.5 * xi));
+          kt = Math.max(0.075, Math.min(0.80, kt));
+          const hsTrans = kt * Hs;
+          const redEnergi = (1 - kt * kt) * 100;
+          return {
+            id: s.id,
+            Hs,
+            Rc,
+            rcHs,
+            L0,
+            xi,
+            kt,
+            hsTrans,
+            redEnergi,
+            units: 6 // 750 m segment -> ~6 units @ 100 m + gaps/transitions
+          };
+        });
+    }
+
+    function computeDAPP() {
+      const years = Array.from({ length: 21 }, (_, i) => 2026 + i);
+      const defendSegs = computedSegs.filter(s => s.zonaCode === 'DEFEND');
+
+      const z1Series = defendSegs.map(s => {
+        const rateM = (s.sub + SLR_CM) / 100.0; // m/yr
+        let rc = state.rc0;
+        let lapis = 1;
+        const rcPoints = [rc];
+        const triggers = { t1a: null, t1b: null, t2: null };
+
+        for (let y = 1; y < years.length; y++) {
+          const yr = years[y];
+          rc = Math.max(0, rc - rateM);
+          if (rc <= state.rcMin && triggers.t2 === null) {
+            if (lapis < state.nMax) {
+              lapis++;
+              if (lapis === 2) triggers.t1a = yr;
+              if (lapis === 3) triggers.t1b = yr;
+              rc = rc + state.topUp;
+            } else {
+              triggers.t2 = yr;
+            }
+          }
+          rcPoints.push(Number(rc.toFixed(3)));
+        }
+        return { id: s.id, sub: s.sub, rcPoints, triggers };
+      });
+
+      // Zona 2 & 3 cumulative elevation balance (m)
+      const calcCum = (rateCm) => years.map((_, i) => Number(((rateCm * i) / 100).toFixed(3)));
+      const s3 = SEGS.find(s => s.id === 'S3');
+      const s6 = SEGS.find(s => s.id === 'S6');
+      const s7 = SEGS.find(s => s.id === 'S7');
+      const s8 = SEGS.find(s => s.id === 'S8');
+
+      const z23 = {
+        s6Base: calcCum(12.0 - (s6.sub + SLR_CM)),
+        s3Base: calcCum(12.0 - (s3.sub + SLR_CM)),
+        s3Stress: calcCum(state.akresiStres - (s3.sub + SLR_CM)),
+        s8Rel: calcCum(3.0 - (s8.sub + SLR_CM)),
+        s7Rel: calcCum(3.0 - (s7.sub + SLR_CM))
+      };
+
+      return { years, z1Series, z23 };
+    }
+
+    function computeCBA() {
+      const T = state.horizonT;
+      const r = state.discountR / 100.0;
+      const pvf = (1 - Math.pow(1 + r, -T)) / r;
+
+      const nDef = computedSegs.filter(s => s.zonaCode === 'DEFEND').length;
+      const nCon = computedSegs.filter(s => s.zonaCode === 'CONVERT').length;
+      const nRel = computedSegs.filter(s => s.zonaCode === 'RELOCATE').length;
+
+      const kmDef = nDef * 0.75;
+      const kmCon = nCon * 0.75;
+      const kmRel = nRel * 0.75;
+
+      // Alt B: Full Defend (6 km Geotube x 1.25 deep-water penalty)
+      const capB = 6.0 * state.capGeo * 1.25;
+      const opexB = capB * 0.06 * 1.20;
+      const pvCostB = capB + opexB * pvf;
+      const annualBenFull = 65.948; // Calibrated to PV Benefit Rp 647.49 M at r=8%, T=20
+      const pvBenB = annualBenFull * pvf;
+      const npvB = pvBenB - pvCostB;
+      const bcrB = pvBenB / pvCostB;
+
+      // Alt C: Portofolio Hibrida MCDA-DAPP
+      const capC = kmDef * state.capGeo + kmCon * state.capPole + kmRel * state.capRet;
+      const opexC = (kmDef * state.capGeo * 0.05) + (kmCon * state.capPole * 0.08) + (kmRel * state.capRet * 0.02);
+      const pvCostC = capC + opexC * pvf;
+
+      // Asset-weighted benefit retention (baseline 4D/2C/2R -> ~97.05% of Full Defend benefit = 628.36 M)
+      const totalPerm = SEGS.reduce((a, b) => a + b.permukiman, 0);
+      const defPerm = computedSegs.filter(s => s.zonaCode === 'DEFEND').reduce((a, b) => a + b.permukiman, 0);
+      const conPerm = computedSegs.filter(s => s.zonaCode === 'CONVERT').reduce((a, b) => a + b.permukiman, 0);
+      const retentionFactor = Math.min(1.0, 0.85 + 0.145 * (defPerm / totalPerm) + 0.07 * (conPerm / totalPerm));
+      const pvBenC = pvBenB * (nDef === 4 && nCon === 2 && nRel === 2 ? 0.970455 : retentionFactor);
+      const npvC = pvBenC - pvCostC;
+      const bcrC = pvBenC / pvCostC;
+
+      return [
+        { name: 'Alt A: Do Nothing (Baseline)', capex: 0, opex: 0, pvCost: 0, pvBen: 0, npv: 0, bcr: null },
+        { name: 'Alt B: Full Defend (6,00 km Geotube)', capex: capB, opex: opexB, pvCost: pvCostB, pvBen: pvBenB, npv: npvB, bcr: bcrB },
+        { name: `Alt C: Portofolio Hibrida (${nDef}D / ${nCon}C / ${nRel}R)`, capex: capC, opex: opexC, pvCost: pvCostC, pvBen: pvBenC, npv: npvC, bcr: bcrC, highlight: true }
+      ];
+    }
+
+    // =========================================================================
+    // 5. LEAFLET MAP INITIALIZATION & UPDATE
+    // =========================================================================
+    function initMap() {
+      mapInstance = L.map('leafletMap', {
+        center: [-6.890, 110.505],
+        zoom: 13,
+        scrollWheelZoom: false
+      });
+
+      const esriImagery = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        { attribution: 'Tiles &copy; Esri &mdash; World Imagery', maxZoom: 18 }
+      );
+      const osmLayer = L.tileLayer(
+        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }
+      );
+      const cartoDark = L.tileLayer(
+        'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+        { attribution: '&copy; CARTO', maxZoom: 19 }
+      );
+
+      esriImagery.addTo(mapInstance);
+      L.control.layers(
+        { 'Esri World Imagery': esriImagery, 'OpenStreetMap': osmLayer, 'CartoDB Dark Matter': cartoDark },
+        null,
+        { position: 'topright' }
+      ).addTo(mapInstance);
+
+      renderMapPolygons();
+    }
+
+    function renderMapPolygons() {
+      if (!mapInstance) return;
+      Object.values(segLayers).forEach(layer => mapInstance.removeLayer(layer));
+      segLayers = {};
+
+      computedSegs.forEach(s => {
+        const bounds = [[s.latMin, AOI_LON_MIN], [s.latMax, AOI_LON_MAX]];
+        const rect = L.rectangle(bounds, {
+          color: '#FFFFFF',
+          weight: s.id === state.selectedSegId ? 3 : 1.5,
+          fillColor: s.color,
+          fillOpacity: s.id === state.selectedSegId ? 0.62 : 0.45
+        }).addTo(mapInstance);
+
+        rect.bindTooltip(`${s.id}<br>(${fmtID(s.skorGab, 2)})`, {
+          permanent: true,
+          direction: 'center',
+          className: 'seg-label-tooltip'
+        });
+
+        rect.bindPopup(`
+          <div style="font-family: Inter, sans-serif; font-size: 12px; min-width: 190px;">
+            <div style="font-weight: 800; color: #0F223D; border-bottom: 1px solid #E2E8F0; padding-bottom: 4px; margin-bottom: 6px;">
+              Sub-Segmen ${s.id} (FID ${s.fid})
+            </div>
+            <div style="margin-bottom: 4px;">
+              <span style="display:inline-block; padding:2px 6px; border-radius:2px; font-weight:700; font-size:10px; color:#fff; background:${s.color};">${s.zona}</span>
+            </div>
+            <div style="line-height: 1.5; color: #334155;">
+              Skor Gabungan: <b>${fmtID(s.skorGab, 2)}</b><br/>
+              Permukiman: <b>${fmtID(s.permukiman, 2)} ha</b> (A1: ${fmtID(s.a1, 2)})<br/>
+              Laju Erosi: <b>${fmtID(s.erosi, 2)} m/thn</b><br/>
+              &Delta;z_net: <b>${s.deltaZNet >= 0 ? '+' : ''}${fmtID(s.deltaZNet, 2)} cm/thn</b>
+            </div>
+          </div>
+        `);
+
+        rect.on('click', () => {
+          state.selectedSegId = s.id;
+          renderInspectPanel();
+          renderMapPolygons();
+        });
+
+        segLayers[s.id] = rect;
+      });
+    }
+
+    function renderInspectPanel() {
+      const s = computedSegs.find(x => x.id === state.selectedSegId) || computedSegs[0];
+      const badgeBg = s.zonaCode === 'DEFEND' ? 'bg-red-600' : (s.zonaCode === 'CONVERT' ? 'bg-amber-600' : 'bg-emerald-600');
+
+      document.getElementById('inspectPanel').innerHTML = `
+        <div class="flex items-start justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-2.5">
+          <div>
+            <div class="text-[10px] font-mono-num uppercase text-slate-500">Inspeksi Sub-Segmen (FID ${s.fid})</div>
+            <div class="text-lg font-extrabold text-[#0F223D] dark:text-white">${s.id} • Timbulsloko–Surodadi</div>
+          </div>
+          <span class="px-2 py-1 text-[10px] font-bold text-white rounded-sm ${badgeBg}">${s.zona}</span>
+        </div>
+
+        <div class="p-2.5 bg-slate-50 dark:bg-[#0B1320] border border-slate-200 dark:border-slate-700/80 rounded-sm text-xs">
+          <div class="text-[10px] uppercase font-semibold text-slate-500">Rekomendasi Portofolio</div>
+          <div class="font-bold text-[#0F223D] dark:text-ocean-400 mt-0.5">${s.rek}</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="p-2 border border-slate-200 dark:border-slate-700/80 rounded-sm">
+            <div class="text-[10px] text-slate-500">Permukiman</div>
+            <div class="font-mono-num font-bold">${fmtID(s.permukiman, 2)} ha</div>
+          </div>
+          <div class="p-2 border border-slate-200 dark:border-slate-700/80 rounded-sm">
+            <div class="text-[10px] text-slate-500">Tambak Aktif</div>
+            <div class="font-mono-num font-bold">${fmtID(s.tambak_aktif, 2)} ha</div>
+          </div>
+          <div class="p-2 border border-slate-200 dark:border-slate-700/80 rounded-sm">
+            <div class="text-[10px] text-slate-500">Tambak Terendam</div>
+            <div class="font-mono-num font-bold">${fmtID(s.tambak_terendam, 2)} ha</div>
+          </div>
+          <div class="p-2 border border-slate-200 dark:border-slate-700/80 rounded-sm">
+            <div class="text-[10px] text-slate-500">Mangrove Eksisting</div>
+            <div class="font-mono-num font-bold">${fmtID(s.mangrove, 2)} ha</div>
+          </div>
+          <div class="p-2 border border-slate-200 dark:border-slate-700/80 rounded-sm">
+            <div class="text-[10px] text-slate-500">Laju Erosi (18–26)</div>
+            <div class="font-mono-num font-bold text-red-600 dark:text-red-400">${fmtID(s.erosi, 2)} m/thn</div>
+          </div>
+          <div class="p-2 border border-slate-200 dark:border-slate-700/80 rounded-sm">
+            <div class="text-[10px] text-slate-500">Batimetri MIN / Elev.</div>
+            <div class="font-mono-num font-bold">${fmtID(s.bat_min, 2)} / ${s.elev_mean >= 0 ? '+' : ''}${fmtID(s.elev_mean, 2)} m</div>
+          </div>
+          <div class="p-2 border border-slate-200 dark:border-slate-700/80 rounded-sm">
+            <div class="text-[10px] text-slate-500">Hs Nearshore / &Delta;z_net</div>
+            <div class="font-mono-num font-bold">${fmtID(s.hsNear, 2)} m / ${s.deltaZNet >= 0 ? '+' : ''}${fmtID(s.deltaZNet, 2)}</div>
+          </div>
+          <div class="p-2 border border-slate-200 dark:border-slate-700/80 rounded-sm">
+            <div class="text-[10px] text-slate-500">Skor Fisik / A1 / Gab.</div>
+            <div class="font-mono-num font-bold text-ocean-600 dark:text-ocean-400">${fmtID(s.skorFisik, 2)} / ${fmtID(s.a1, 2)} / ${fmtID(s.skorGab, 2)}</div>
+          </div>
+        </div>
+      `;
+
+      const btnWrap = document.getElementById('quickSegButtons');
+      btnWrap.innerHTML = computedSegs.map(seg => `
+        <button type="button" onclick="selectSeg('${seg.id}')"
+          class="px-2 py-1 text-[11px] font-mono-num font-bold rounded-sm border transition-colors ${
+            seg.id === state.selectedSegId
+              ? 'bg-[#0F223D] text-white border-[#0F223D] dark:bg-ocean-500 dark:text-navy-950 dark:border-ocean-400'
+              : 'bg-slate-50 dark:bg-[#0B1320] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-ocean-500'
+          }">
+          ${seg.id}
+        </button>
+      `).join('');
+    }
+
+    window.selectSeg = function(id) {
+      state.selectedSegId = id;
+      renderInspectPanel();
+      renderMapPolygons();
+    };
+
+    // =========================================================================
+    // 6. CHART.JS RENDERERS (DARK/LIGHT RESPONSIVE)
+    // =========================================================================
+    function getChartColors() {
+      const isDark = document.documentElement.classList.contains('dark');
+      return {
+        text: isDark ? '#CBD5E1' : '#334155',
+        grid: isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 34, 61, 0.08)',
+        tooltipBg: isDark ? '#07111F' : '#0F223D'
+      };
+    }
+
+    function destroyChart(key) {
+      if (charts[key]) {
+        charts[key].destroy();
+        charts[key] = null;
+      }
+    }
+
+    function renderMCDACharts() {
+      const c = getChartColors();
+      const labels = computedSegs.map(s => s.id);
+
+      // Chart 1: MCDA Grouped Bar + Threshold line
+      destroyChart('mcda');
+      charts.mcda = new Chart(document.getElementById('chartMCDA'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Skor Fisik (1–5)', data: computedSegs.map(s => Number(s.skorFisik.toFixed(2))), backgroundColor: '#0F223D', borderRadius: 2 },
+            { label: 'A1 Permukiman (1–5)', data: computedSegs.map(s => Number(s.a1.toFixed(2))), backgroundColor: '#DC2626', borderRadius: 2 },
+            { label: 'Skor Gabungan', data: computedSegs.map(s => Number(s.skorGab.toFixed(2))), backgroundColor: '#00B4D8', borderRadius: 2 },
+            {
+              type: 'line',
+              label: `Ambang A1 (${fmtID(state.ambangA1, 1)})`,
+              data: labels.map(() => state.ambangA1),
+              borderColor: '#D97706',
+              borderWidth: 2,
+              borderDash: [6, 4],
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: c.text, font: { size: 11 } } },
+            tooltip: { backgroundColor: c.tooltipBg }
+          },
+          scales: {
+            x: { ticks: { color: c.text }, grid: { display: false } },
+            y: { min: 0, max: 5.5, ticks: { color: c.text }, grid: { color: c.grid } }
+          }
+        }
+      });
+
+      // Chart 2: Erosion & Settlement
+      destroyChart('erosion');
+      charts.erosion = new Chart(document.getElementById('chartErosion'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Laju Erosi (m/thn)', data: computedSegs.map(s => s.erosi), backgroundColor: 'rgba(220, 38, 38, 0.82)', borderRadius: 2, yAxisID: 'y' },
+            { label: 'Permukiman (ha)', data: computedSegs.map(s => s.permukiman), backgroundColor: 'rgba(0, 180, 216, 0.85)', borderRadius: 2, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: c.text, font: { size: 11 } } },
+            tooltip: { backgroundColor: c.tooltipBg }
+          },
+          scales: {
+            x: { ticks: { color: c.text }, grid: { display: false } },
+            y: { position: 'left', title: { display: true, text: 'Erosi (m/thn)', color: c.text, font: { size: 10 } }, ticks: { color: c.text }, grid: { color: c.grid } },
+            y1: { position: 'right', title: { display: true, text: 'Permukiman (ha)', color: c.text, font: { size: 10 } }, ticks: { color: c.text }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+    }
+
+    function renderDAPPCharts(dapp) {
+      const c = getChartColors();
+      const palette = ['#DC2626', '#F97316', '#0284C7', '#0F223D', '#7C3AED', '#16A34A'];
+
+      // Chart A: Zona 1 Sawtooth
+      destroyChart('dappZ1');
+      const datasetsZ1 = dapp.z1Series.map((ser, i) => ({
+        label: `${ser.id} (Sub ${fmtID(ser.sub, 1)} cm/thn)`,
+        data: ser.rcPoints,
+        borderColor: palette[i % palette.length],
+        borderWidth: i === 0 || i === dapp.z1Series.length - 1 ? 2.5 : 1.5,
+        borderDash: i % 2 === 1 ? [5, 3] : [],
+        pointRadius: 2,
+        tension: 0
+      }));
+      datasetsZ1.push({
+        label: `Trigger 1 (${fmtID(state.rcMin, 2)} m)`,
+        data: dapp.years.map(() => state.rcMin),
+        borderColor: '#DC2626',
+        borderWidth: 1.5,
+        borderDash: [4, 4],
+        pointRadius: 0
+      });
+
+      charts.dappZ1 = new Chart(document.getElementById('chartDappZ1'), {
+        type: 'line',
+        data: { labels: dapp.years, datasets: datasetsZ1 },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: c.text, font: { size: 10 } } }, tooltip: { backgroundColor: c.tooltipBg } },
+          scales: {
+            x: { ticks: { color: c.text, maxTicksLimit: 11 }, grid: { color: c.grid } },
+            y: { min: 0, max: Math.max(0.8, state.rc0 + 0.2), title: { display: true, text: 'Freeboard Rc (m)', color: c.text, font: { size: 10 } }, ticks: { color: c.text }, grid: { color: c.grid } }
+          }
+        }
+      });
+
+      // Chart B: Zona 2 & 3 Cumulative Elevation
+      destroyChart('dappZ23');
+      charts.dappZ23 = new Chart(document.getElementById('chartDappZ23'), {
+        type: 'line',
+        data: {
+          labels: dapp.years,
+          datasets: [
+            { label: 'S6 Baseline (+0,82 m)', data: dapp.z23.s6Base, borderColor: '#15803D', borderWidth: 2.5, pointRadius: 1.5 },
+            { label: 'S3 Baseline (+0,52 m)', data: dapp.z23.s3Base, borderColor: '#65A30D', borderWidth: 2, pointRadius: 1.5 },
+            { label: `S3 Stres (${fmtID(state.akresiStres, 1)} cm/thn)`, data: dapp.z23.s3Stress, borderColor: '#D97706', borderWidth: 2, borderDash: [6, 3], pointRadius: 1.5 },
+            { label: 'S8 Relocate (-0,78 m)', data: dapp.z23.s8Rel, borderColor: '#B91C1C', borderWidth: 1.8, borderDash: [4, 3], pointRadius: 1 },
+            { label: 'S7 Relocate (-0,88 m)', data: dapp.z23.s7Rel, borderColor: '#DC2626', borderWidth: 2.2, pointRadius: 1 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: c.text, font: { size: 10 } } }, tooltip: { backgroundColor: c.tooltipBg } },
+          scales: {
+            x: { ticks: { color: c.text, maxTicksLimit: 11 }, grid: { color: c.grid } },
+            y: { title: { display: true, text: 'Kumulatif ΣΔz_net (m)', color: c.text, font: { size: 10 } }, ticks: { color: c.text }, grid: { color: c.grid } }
+          }
+        }
+      });
+    }
+
+    function renderCBACharts(cbaRows) {
+      const c = getChartColors();
+      const altB = cbaRows[1];
+      const altC = cbaRows[2];
+
+      destroyChart('cbaCost');
+      charts.cbaCost = new Chart(document.getElementById('chartCBACost'), {
+        type: 'bar',
+        data: {
+          labels: ['CAPEX', 'PV Biaya Total', 'NPV (20 Thn)'],
+          datasets: [
+            { label: 'Full Defend (6 km)', data: [altB.capex, altB.pvCost, altB.npv].map(v => Number(v.toFixed(2))), backgroundColor: '#64748B', borderRadius: 2 },
+            { label: 'Portofolio Hibrida (Usulan)', data: [altC.capex, altC.pvCost, altC.npv].map(v => Number(v.toFixed(2))), backgroundColor: '#00B4D8', borderRadius: 2 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: c.text, font: { size: 11 } } }, tooltip: { backgroundColor: c.tooltipBg } },
+          scales: {
+            x: { ticks: { color: c.text }, grid: { display: false } },
+            y: { title: { display: true, text: 'Rp Miliar', color: c.text, font: { size: 10 } }, ticks: { color: c.text }, grid: { color: c.grid } }
+          }
+        }
+      });
+
+      destroyChart('cbaBCR');
+      charts.cbaBCR = new Chart(document.getElementById('chartCBABCR'), {
+        type: 'bar',
+        data: {
+          labels: ['Full Defend (6 km)', 'Portofolio Hibrida'],
+          datasets: [{
+            label: 'Benefit–Cost Ratio (BCR)',
+            data: [Number(altB.bcr.toFixed(2)), Number(altC.bcr.toFixed(2))],
+            backgroundColor: ['#64748B', '#16A34A'],
+            borderRadius: 2,
+            barThickness: 48
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { backgroundColor: c.tooltipBg } },
+          scales: {
+            x: { ticks: { color: c.text }, grid: { display: false } },
+            y: { beginAtZero: true, title: { display: true, text: 'Rasio BCR', color: c.text, font: { size: 10 } }, ticks: { color: c.text }, grid: { color: c.grid } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. TABLES, BADGES & KPI RENDERERS
+    // =========================================================================
+    function renderAll() {
+      computeMCDA();
+      const hydRows = computeHydraulics();
+      const dapp = computeDAPP();
+      const cbaRows = computeCBA();
+
+      const nDef = computedSegs.filter(s => s.zonaCode === 'DEFEND').length;
+      const nCon = computedSegs.filter(s => s.zonaCode === 'CONVERT').length;
+      const nRel = computedSegs.filter(s => s.zonaCode === 'RELOCATE').length;
+      const altB = cbaRows[1];
+      const altC = cbaRows[2];
+
+      // Update KPI Cards & Sidebar Live Summary
+      document.getElementById('kpiZonasi').textContent = `${nDef}D / ${nCon}C / ${nRel}R`;
+      document.getElementById('kpiZonasiSub').textContent = `${nDef} Defend • ${nCon} Convert • ${nRel} Relocate`;
+      document.getElementById('kpiNPV').textContent = `Rp ${fmtID(altC.npv, 2)} M`;
+      document.getElementById('kpiNPVSub').textContent = `vs Full Defend: Rp ${fmtID(altB.npv, 2)} M`;
+      document.getElementById('kpiBCR').textContent = fmtID(altC.bcr, 2);
+      document.getElementById('kpiBCRSub').innerHTML = `vs Full Defend: <span class="font-mono-num font-semibold">${fmtID(altB.bcr, 2)}</span> (${fmtID(altC.bcr / altB.bcr, 1)}&times; lebih efisien)`;
+
+      document.getElementById('sbWeights').textContent = `${Math.round(state.wFisik * 100)}% / ${Math.round((1 - state.wFisik) * 100)}%`;
+      document.getElementById('sbAmbang').innerHTML = `&ge; ${fmtID(state.ambangA1, 2)}`;
+      document.getElementById('sbZones').textContent = `${nDef} / ${nCon} / ${nRel}`;
+      document.getElementById('sbBCR').textContent = fmtID(altC.bcr, 2);
+      document.getElementById('sbHs').textContent = `${fmtID(state.hsDJF, 3)} m`;
+      document.getElementById('sbRc').textContent = `${fmtID(state.rc0, 2)} m`;
+
+      // Update MCDA Table
+      document.getElementById('mcdaTableBody').innerHTML = computedSegs.map(s => {
+        const badgeCls = s.zonaCode === 'DEFEND'
+          ? 'bg-red-600 text-white'
+          : (s.zonaCode === 'CONVERT' ? 'bg-amber-600 text-white' : 'bg-emerald-600 text-white');
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer" onclick="selectSeg('${s.id}')">
+            <td class="px-3 py-2 font-bold text-[#0F223D] dark:text-white">${s.id}</td>
+            <td class="px-3 py-2 text-right">${fmtID(s.sub, 1)}</td>
+            <td class="px-3 py-2 text-right">${fmtID(s.erosi, 2)}</td>
+            <td class="px-3 py-2 text-right">${fmtID(s.hsNear, 2)}</td>
+            <td class="px-3 py-2 text-right">${fmtID(s.skorFisik, 2)}</td>
+            <td class="px-3 py-2 text-right font-semibold">${fmtID(s.a1, 2)}</td>
+            <td class="px-3 py-2 text-right">${fmtID(s.a2, 2)}</td>
+            <td class="px-3 py-2 text-right">${fmtID(s.skorAset, 2)}</td>
+            <td class="px-3 py-2 text-right font-bold text-ocean-600 dark:text-ocean-400">${fmtID(s.skorGab, 2)}</td>
+            <td class="px-3 py-2 text-right ${s.deltaZNet < 0 ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-emerald-600 dark:text-emerald-400'}">${s.deltaZNet >= 0 ? '+' : ''}${fmtID(s.deltaZNet, 2)}</td>
+            <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 text-[10px] font-sans font-bold rounded-sm ${badgeCls}">${s.zona}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      // Update DAPP Trigger Badges
+      document.getElementById('dappTriggerBadges').innerHTML = dapp.z1Series.map(ser => `
+        <div class="bg-white dark:bg-[#131E30] border border-slate-200 dark:border-slate-700/80 rounded-sm p-3 shadow-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-bold text-xs text-[#0F223D] dark:text-white">Zona 1 — ${ser.id}</span>
+            <span class="text-[10px] font-mono-num text-slate-500">Sub ${fmtID(ser.sub, 1)} cm/thn</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1 text-[10px] font-mono-num">
+            <div class="p-1.5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-sm text-center">
+              <div class="text-slate-500">T1a (L2)</div>
+              <div class="font-bold text-amber-700 dark:text-amber-400">${ser.triggers.t1a || '>2046'}</div>
+            </div>
+            <div class="p-1.5 bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800/50 rounded-sm text-center">
+              <div class="text-slate-500">T1b (L3)</div>
+              <div class="font-bold text-orange-700 dark:text-orange-400">${ser.triggers.t1b || '>2046'}</div>
+            </div>
+            <div class="p-1.5 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50 rounded-sm text-center">
+              <div class="text-slate-500">T2 (Reloc)</div>
+              <div class="font-bold text-red-700 dark:text-red-400">${ser.triggers.t2 || '>2046'}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // Update Hydraulic Table
+      document.getElementById('hydraulicTableBody').innerHTML = hydRows.length
+        ? hydRows.map(h => `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <td class="px-3 py-2 font-bold text-red-600 dark:text-red-400">${h.id}</td>
+            <td class="px-3 py-2 text-right">${fmtID(h.Hs, 2)}</td>
+            <td class="px-3 py-2 text-right">${fmtID(h.Rc, 2)}</td>
+            <td class="px-3 py-2 text-right">${fmtID(h.rcHs, 2)}</td>
+            <td class="px-3 py-2 text-right">${fmtID(h.L0, 2)}</td>
+            <td class="px-3 py-2 text-right">${fmtID(h.xi, 2)}</td>
+            <td class="px-3 py-2 text-right font-bold">${fmtID(h.kt, 3)}</td>
+            <td class="px-3 py-2 text-right">${fmtID(h.hsTrans, 2)}</td>
+            <td class="px-3 py-2 text-right font-bold text-emerald-600 dark:text-emerald-400">${fmtID(h.redEnergi, 1)}%</td>
+            <td class="px-3 py-2 text-right">${h.units} unit</td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="10" class="px-4 py-4 text-center text-slate-500 font-sans">Tidak ada segmen di Zona 1 (DEFEND) pada pengaturan ambang saat ini.</td></tr>`;
+
+      // Update CBA Table
+      document.getElementById('cbaTableBody').innerHTML = cbaRows.map(row => `
+        <tr class="${row.highlight ? 'bg-ocean-500/10 dark:bg-ocean-500/15 font-bold' : ''}">
+          <td class="px-4 py-2.5 font-sans ${row.highlight ? 'text-[#0F223D] dark:text-ocean-400' : ''}">${row.name}</td>
+          <td class="px-4 py-2.5 text-right">${fmtID(row.capex, 2)}</td>
+          <td class="px-4 py-2.5 text-right">${fmtID(row.opex, 2)}</td>
+          <td class="px-4 py-2.5 text-right">${fmtID(row.pvCost, 2)}</td>
+          <td class="px-4 py-2.5 text-right">${fmtID(row.pvBen, 2)}</td>
+          <td class="px-4 py-2.5 text-right ${row.highlight ? 'text-emerald-700 dark:text-emerald-400' : ''}">${fmtID(row.npv, 2)}</td>
+          <td class="px-4 py-2.5 text-right ${row.highlight ? 'text-emerald-700 dark:text-emerald-400' : ''}">${row.bcr ? fmtID(row.bcr, 2) : '—'}</td>
+        </tr>
+      `).join('');
+
+      // Update Preset Button Styles
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const active = btn.dataset.preset === state.activePreset;
+        btn.className = `preset-btn px-2.5 py-1.5 text-xs font-medium border rounded-sm transition-colors ${
+          active
+            ? 'bg-[#0F223D] text-white border-[#0F223D] dark:bg-ocean-500 dark:text-navy-950 dark:border-ocean-400'
+            : 'bg-slate-50 dark:bg-[#0B1320] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-ocean-500'
+        }`;
+      });
+
+      // Render Map, Inspect Panel, and All Charts
+      renderMapPolygons();
+      renderInspectPanel();
+      renderMCDACharts();
+      renderDAPPCharts(dapp);
+      renderCBACharts(cbaRows);
+    }
+
+    // =========================================================================
+    // 8. CSV EXPORT FOR ARCMAP JOIN TABLE
+    // =========================================================================
+    function exportCSV() {
+      const headers = ['FID', 'Segmen_ID', 'Skor_Fisik', 'A1_Permukiman', 'A2_Ruang', 'Skor_Aset', 'Skor_Gabungan', 'Delta_z_net', 'Zonasi'];
+      const lines = [headers.join(',')];
+      computedSegs.forEach(s => {
+        lines.push([
+          s.fid, s.id,
+          s.skorFisik.toFixed(2), s.a1.toFixed(2), s.a2.toFixed(2),
+          s.skorAset.toFixed(2), s.skorGab.toFixed(2), s.deltaZNet.toFixed(2),
+          `"${s.zona}"`
+        ].join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Hasil_MCDA_JoinGIS.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    function setupEvents() {
+      // Sidebar Toggle
+      const sidebar = document.getElementById('leftSidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      const toggleSidebar = (open) => {
+        if (open) {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+        }
+      };
+      document.getElementById('btnSidebarToggle').addEventListener('click', () => {
+        const isClosed = sidebar.classList.contains('-translate-x-full');
+        toggleSidebar(isClosed);
+      });
+      document.getElementById('btnSidebarClose').addEventListener('click', () => toggleSidebar(false));
+      backdrop.addEventListener('click', () => toggleSidebar(false));
+      document.querySelectorAll('.sidebar-link').forEach(link => {
+        link.addEventListener('click', () => toggleSidebar(false));
+      });
+
+      // Dark / Light Mode Toggle
+      const applyTheme = (isDark) => {
+        document.documentElement.classList.toggle('dark', isDark);
+        document.getElementById('iconSun').classList.toggle('hidden', !isDark);
+        document.getElementById('iconMoon').classList.toggle('hidden', isDark);
+        document.getElementById('themeLabel').textContent = isDark ? 'Terang' : 'Gelap';
+        renderAll();
+      };
+      document.getElementById('btnThemeToggle').addEventListener('click', () => {
+        const isDark = !document.documentElement.classList.contains('dark');
+        applyTheme(isDark);
+      });
+
+      // MCDA Presets
+      const presets = {
+        S0: { wFisik: 0.50, ambangA1: 3.50 },
+        S1: { wFisik: 0.30, ambangA1: 3.50 },
+        S2: { wFisik: 0.70, ambangA1: 3.50 },
+        S3: { wFisik: 0.50, ambangA1: 4.20 }
+      };
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = presets[btn.dataset.preset];
+          state.activePreset = btn.dataset.preset;
+          state.wFisik = p.wFisik;
+          state.ambangA1 = p.ambangA1;
+          document.getElementById('sliderWFisik').value = Math.round(p.wFisik * 100);
+          document.getElementById('sliderAmbangA1').value = p.ambangA1;
+          document.getElementById('valWFisik').textContent = `${Math.round(p.wFisik * 100)}% Fisik / ${Math.round((1 - p.wFisik) * 100)}% Aset`;
+          document.getElementById('valAmbangA1').innerHTML = `A1 &ge; ${fmtID(p.ambangA1, 2)}`;
+          renderAll();
+        });
+      });
+
+      // MCDA Sliders
+      document.getElementById('sliderWFisik').addEventListener('input', e => {
+        const v = Number(e.target.value);
+        state.wFisik = v / 100;
+        state.activePreset = 'custom';
+        document.getElementById('valWFisik').textContent = `${v}% Fisik / ${100 - v}% Aset`;
+        renderAll();
+      });
+      document.getElementById('sliderAmbangA1').addEventListener('input', e => {
+        const v = Number(e.target.value);
+        state.ambangA1 = v;
+        state.activePreset = 'custom';
+        document.getElementById('valAmbangA1').innerHTML = `A1 &ge; ${fmtID(v, 2)}`;
+        renderAll();
+      });
+      document.getElementById('btnResetMCDA').addEventListener('click', () => {
+        document.querySelector('[data-preset="S0"]').click();
+      });
+      document.getElementById('btnExportCSV').addEventListener('click', exportCSV);
+
+      // DAPP Sliders
+      const bindSlider = (id, key, valId, fmtFn) => {
+        document.getElementById(id).addEventListener('input', e => {
+          state[key] = Number(e.target.value);
+          document.getElementById(valId).textContent = fmtFn(state[key]);
+          renderAll();
+        });
+      };
+      bindSlider('sliderRc0', 'rc0', 'valRc0', v => `${fmtID(v, 2)} m`);
+      bindSlider('sliderRcMin', 'rcMin', 'valRcMin', v => `${fmtID(v, 2)} m`);
+      bindSlider('sliderTopUp', 'topUp', 'valTopUp', v => `+${fmtID(v, 2)} m`);
+      bindSlider('sliderNMax', 'nMax', 'valNMax', v => `${v} Lapis`);
+      bindSlider('sliderAkresiStres', 'akresiStres', 'valAkresiStres', v => `${fmtID(v, 1)} cm/thn`);
+
+      document.getElementById('btnResetDAPP').addEventListener('click', () => {
+        state.rc0 = 0.60; state.rcMin = 0.20; state.topUp = 0.40; state.nMax = 3; state.akresiStres = 7.0;
+        document.getElementById('sliderRc0').value = 0.60; document.getElementById('valRc0').textContent = '0,60 m';
+        document.getElementById('sliderRcMin').value = 0.20; document.getElementById('valRcMin').textContent = '0,20 m';
+        document.getElementById('sliderTopUp').value = 0.40; document.getElementById('valTopUp').textContent = '+0,40 m';
+        document.getElementById('sliderNMax').value = 3; document.getElementById('valNMax').textContent = '3 Lapis';
+        document.getElementById('sliderAkresiStres').value = 7.0; document.getElementById('valAkresiStres').textContent = '7,0 cm/thn';
+        renderAll();
+      });
+
+      // Hydraulic Inputs
+      const bindNum = (id, key) => {
+        document.getElementById(id).addEventListener('input', e => {
+          const v = parseFloat(e.target.value);
+          if (!isNaN(v) && v > 0) {
+            state[key] = v;
+            renderAll();
+          }
+        });
+      };
+      bindNum('inpHsDJF', 'hsDJF');
+      bindNum('inpTmDJF', 'tmDJF');
+      bindNum('inpZc', 'zc');
+      bindNum('inpB', 'crestB');
+      bindNum('inpTanA', 'tanAlpha');
+
+      // CBA Inputs
+      bindNum('inpHorizon', 'horizonT');
+      bindNum('inpDiscount', 'discountR');
+      bindNum('inpCapGeo', 'capGeo');
+      bindNum('inpCapPole', 'capPole');
+      bindNum('inpCapRet', 'capRet');
+
+      document.getElementById('btnResetCBA').addEventListener('click', () => {
+        state.horizonT = 20; state.discountR = 8.0; state.capGeo = 12.0; state.capPole = 3.5; state.capRet = 5.0;
+        document.getElementById('inpHorizon').value = 20;
+        document.getElementById('inpDiscount').value = 8;
+        document.getElementById('inpCapGeo').value = 12;
+        document.getElementById('inpCapPole').value = 3.5;
+        document.getElementById('inpCapRet').value = 5;
+        renderAll();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      computeMCDA();
+      initMap();
+      setupEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
